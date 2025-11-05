@@ -1,0 +1,43 @@
+%{
+#include <stdio.h>
+
+int total_chars = 0;
+int white_spaces = 0;
+int tab_spaces = 0;
+%}
+
+digit [0-9]
+letter [a-zA-Z]
+id {letter}({letter}|{digit})*
+
+%%
+{id} { total_chars += yyleng; printf("Identifier: %s\n", yytext); }
+{digit}+\.{digit}+ { total_chars += yyleng; printf("Float: %s\n", yytext); }
+{digit}+ { total_chars += yyleng; printf("Integer: %s\n", yytext); }
+" " { total_chars += 1; white_spaces++; }
+"\t" { total_chars += 1; tab_spaces++; }
+. { total_chars += 1; }  // Catch all other characters
+%%
+
+int main(int argc, char **argv) {
+    if (argc > 1) {
+        FILE *file = fopen(argv[1], "r");
+        if (!file) {
+            perror("File opening failed!");
+            return 1;
+        }
+        yyin = file;
+    }
+    yylex();
+
+    printf("\nTotal Characters: %d\n", total_chars);
+    printf("White Spaces: %d\n", white_spaces);
+    printf("Tabs: %d\n", tab_spaces);
+
+    return 0;
+}
+
+int yywrap() {
+    return 1;
+}
+
